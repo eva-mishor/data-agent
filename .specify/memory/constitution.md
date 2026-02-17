@@ -1,50 +1,109 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+==================
+Version Change: N/A → 1.0.0 (Initial ratification)
+Modified Principles: None (initial creation)
+Added Sections:
+  - Core Principles (Simplicity, Observability)
+  - Security Requirements
+  - Code Review Process
+  - Governance
+Removed Sections: None
+Templates Requiring Updates:
+  - .specify/templates/plan-template.md ✅ (compatible - uses generic Constitution Check)
+  - .specify/templates/spec-template.md ✅ (compatible - no principle-specific content)
+  - .specify/templates/tasks-template.md ✅ (compatible - no principle-specific content)
+Follow-up TODOs: None
+-->
+
+# DataAgent Constitution
+
+## Purpose
+
+DataAgent is a Python-based training data analysis tool that extracts, evaluates, and enriches
+training data to assess coverage and performance. This constitution establishes the governing
+principles and standards for all development on this project.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Simplicity
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All development MUST follow the YAGNI (You Aren't Gonna Need It) principle:
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- Start with the simplest solution that meets current requirements
+- Avoid speculative generalization and premature abstraction
+- Add complexity only when justified by concrete, immediate needs
+- Prefer clear, readable code over clever optimizations
+- Delete unused code rather than commenting it out
+- Each component MUST have a single, well-defined responsibility
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale**: Training data analysis pipelines can quickly become unwieldy. Maintaining simplicity
+ensures the codebase remains maintainable and reduces the cognitive load for contributors.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Observability
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+All operations MUST be observable and traceable:
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Structured logging (JSON format) MUST be used for all significant operations
+- Log entries MUST include: timestamp, operation name, input identifiers, outcome status
+- Errors MUST include full context: operation, input state, error type, and stack trace
+- Data transformations MUST log: record counts in/out, processing duration, any anomalies
+- Metrics MUST be exposed for: processing throughput, error rates, data quality scores
+- All external API calls MUST log request/response metadata (excluding sensitive data)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Rationale**: When analyzing training data, understanding what happened during processing is
+critical for debugging data quality issues and validating results.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Security Requirements
+
+Data handling MUST follow these security standards:
+
+- Sensitive data (API keys, credentials) MUST NOT be logged or stored in plaintext
+- All external data sources MUST be validated before processing
+- File paths MUST be sanitized to prevent directory traversal attacks
+- Dependencies MUST be pinned to specific versions and regularly audited
+- Input data MUST be validated against expected schemas before processing
+- Temporary files MUST be securely deleted after use
+
+**Rationale**: Training data may contain sensitive information. Security practices protect both
+the data being analyzed and the systems running the agent.
+
+## Code Review Process
+
+All code changes MUST follow this review process:
+
+- Every change MUST be submitted via pull request
+- Pull requests MUST include: description of changes, testing performed, any constitution
+  principle considerations
+- At least one approval MUST be obtained before merging
+- CI checks MUST pass before merge (linting, type checking, tests if present)
+- Changes affecting data processing logic MUST include sample input/output verification
+- Breaking changes MUST be documented in the PR description
+
+**Rationale**: Code review ensures quality, shares knowledge across contributors, and catches
+issues before they reach production.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### Amendment Process
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+1. Proposed amendments MUST be documented in a pull request
+2. Amendments MUST include rationale for the change
+3. Breaking changes to principles require migration guidance
+4. All amendments MUST update the version and Last Amended date
+
+### Version Policy
+
+This constitution follows semantic versioning:
+
+- **MAJOR**: Removal or incompatible redefinition of principles
+- **MINOR**: New principles, sections, or material expansions
+- **PATCH**: Clarifications, wording improvements, typo fixes
+
+### Compliance
+
+- All pull requests MUST verify compliance with this constitution
+- Constitution violations MUST be resolved before merge
+- Runtime development guidance is provided in feature-specific documentation
+
+**Version**: 1.0.0 | **Ratified**: 2026-01-27 | **Last Amended**: 2026-01-27
